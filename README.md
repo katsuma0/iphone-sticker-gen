@@ -1,12 +1,12 @@
 # Sticker maker
 
-A tiny web app for making iMessage stickers on your iPhone — no app install, no account, everything runs on-device.
+A small web app for making iMessage stickers on your iPhone — no app install, no account, everything runs on-device.
 
-- **Upload** a photo, GIF, video or Live Photo
-- **Remove background** automatically (in-browser AI), or keep it
-- **Edit**: drag / pinch / rotate, erase & restore brush, white sticker border, shadow, circle/square badge, captions, brightness/contrast/saturation, flip
-- **Export** a transparent PNG (or animated GIF) → Save to Photos, Copy, or Download
-- Your stickers are kept in a local library
+- **Upload** a photo or GIF (a GIF comes out as an animated GIF with the background removed)
+- **Remove the background** automatically (in-browser model), with a strength slider
+- **Touch up**: tap to remove or add back a chunk of similar colour, or draw to remove or add back; pinch to zoom; undo
+- **Optional white outline**, off by default
+- **Export** a trimmed, transparent PNG: save to Photos, copy, or download. Stickers are kept in a local library.
 
 ## Add a sticker to Messages (iOS 17+)
 1. Make a sticker → **Save to Photos / Share** → **Save Image**

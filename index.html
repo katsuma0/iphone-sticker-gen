@@ -29,11 +29,11 @@
     <!-- HOME -->
     <main id="screen-home" class="screen active">
       <h1>Sticker maker</h1>
-      <p>I made this to turn a photo, GIF or video into an iMessage sticker without fighting the long-press menu. Pick a file, tidy it up, and save it. Everything runs on your phone; nothing is uploaded.</p>
+      <p>I made this to turn a photo or GIF into an iMessage sticker without fighting the long-press menu. Pick a photo, clean up the cutout, and save it. Everything runs on your phone; nothing is uploaded.</p>
 
       <div class="dropzone" id="dropzone">
-        <input type="file" id="file-input" accept="image/*,video/*,.gif,.heic,.heif,.mov,.mp4" hidden />
-        <button class="primary" id="btn-pick">Choose a photo, GIF or video</button>
+        <input type="file" id="file-input" accept="image/*,.gif,.heic,.heif" hidden />
+        <button class="primary" id="btn-pick">Choose a photo or GIF</button>
         <p class="secondary">Or drop a file here, or paste an image.</p>
       </div>
 
@@ -49,101 +49,61 @@
     <!-- EDITOR -->
     <main id="screen-editor" class="screen">
       <h1>Edit sticker</h1>
-      <canvas id="stage" width="512" height="512" class="checker"></canvas>
-      <p class="secondary" id="stage-hint">Drag to move. Pinch to zoom and rotate.</p>
+      <div class="stage-wrap" id="stage-wrap">
+        <canvas id="stage" class="checker"></canvas>
+      </div>
+      <div class="field buttons"><button class="quiet" id="btn-play" hidden>Pause</button></div>
+      <p class="secondary" id="stage-hint">Tap a part of the picture to remove it. Pinch to zoom.</p>
 
-      <h2>Cutout</h2>
-      <div class="field check">
-        <input type="checkbox" id="opt-removebg" />
-        <label for="opt-removebg">Remove background</label>
+      <h2>Touch up</h2>
+      <div class="field">
+        <label>Tap</label>
+        <div class="seg" id="tool-seg">
+          <button class="quiet active" data-tool="tap-remove" aria-pressed="true">Tap to remove</button>
+          <button class="quiet" data-tool="tap-add">Tap to add back</button>
+        </div>
       </div>
       <div class="field">
-        <label>Tool</label>
-        <div class="seg" id="tool-seg">
-          <button class="quiet active" data-tool="move" aria-pressed="true">Move</button>
-          <button class="quiet" data-tool="erase">Erase</button>
-          <button class="quiet" data-tool="restore">Restore</button>
-          <button class="quiet" id="btn-undo" disabled>Undo</button>
+        <label>Draw</label>
+        <div class="seg" id="tool-seg-2">
+          <button class="quiet" data-tool="draw-remove">Draw to remove</button>
+          <button class="quiet" data-tool="draw-add">Draw to add back</button>
         </div>
+      </div>
+      <div class="field" id="tolerance-row">
+        <label for="opt-tolerance">Tap reach</label>
+        <input type="range" id="opt-tolerance" min="5" max="100" value="35" />
+        <div class="range-ends secondary"><span>Small chunks</span><span>Big chunks</span></div>
       </div>
       <div class="field" id="brush-row" hidden>
         <label for="opt-brush">Brush size</label>
-        <input type="range" id="opt-brush" min="6" max="80" value="28" />
+        <input type="range" id="opt-brush" min="6" max="90" value="30" />
       </div>
       <div class="field buttons">
-        <button class="quiet" id="btn-fit">Fit to subject</button>
-        <button class="quiet" id="btn-reset">Reset position</button>
-        <button class="quiet" id="btn-flip">Flip</button>
+        <button class="quiet" id="btn-undo" disabled>Undo</button>
+        <button class="quiet" id="btn-zoom-reset" hidden>Reset zoom</button>
+        <button class="quiet" id="btn-clear-edits">Start over</button>
       </div>
 
-      <h2>Border</h2>
-      <div class="field">
-        <label for="opt-outline">Border width</label>
-        <input type="range" id="opt-outline" min="0" max="30" value="12" />
-      </div>
-      <div class="field">
-        <label>Border colour</label>
-        <div class="swatches" id="outline-colors"></div>
-      </div>
+      <h2>Background</h2>
       <div class="field check">
-        <input type="checkbox" id="opt-shadow" checked />
-        <label for="opt-shadow">Shadow</label>
+        <input type="checkbox" id="opt-removebg" checked />
+        <label for="opt-removebg">Remove background automatically</label>
       </div>
-      <div class="field">
-        <label>Shape</label>
-        <div class="seg" id="shape-seg">
-          <button class="quiet active" data-shape="none" aria-pressed="true">Cutout</button>
-          <button class="quiet" data-shape="circle">Circle</button>
-          <button class="quiet" data-shape="rounded">Rounded square</button>
-        </div>
+      <div class="field" id="strength-row">
+        <label for="opt-strength">Strength</label>
+        <input type="range" id="opt-strength" min="0" max="100" value="50" />
+        <div class="range-ends secondary"><span>Keep more</span><span>Remove more</span></div>
       </div>
 
-      <h2>Text</h2>
-      <div class="field">
-        <label for="opt-text">Caption</label>
-        <input type="text" id="opt-text" placeholder="Optional" maxlength="40" autocomplete="off" />
+      <h2>Outline</h2>
+      <div class="field check">
+        <input type="checkbox" id="opt-outline" />
+        <label for="opt-outline">White outline</label>
       </div>
-      <div class="field">
-        <label>Font</label>
-        <div class="seg" id="font-seg">
-          <button class="quiet active" data-font="bubble" aria-pressed="true">Rounded</button>
-          <button class="quiet" data-font="bold">Bold</button>
-          <button class="quiet" data-font="hand">Hand</button>
-          <button class="quiet" data-font="serif">Script</button>
-        </div>
-      </div>
-      <div class="field">
-        <label>Text colour</label>
-        <div class="swatches" id="text-colors"></div>
-      </div>
-      <div class="field">
-        <label for="opt-textsize">Text size</label>
-        <input type="range" id="opt-textsize" min="24" max="120" value="64" />
-      </div>
-      <div class="field">
-        <label>Position</label>
-        <div class="seg" id="textpos-seg">
-          <button class="quiet" data-pos="top">Top</button>
-          <button class="quiet" data-pos="middle">Middle</button>
-          <button class="quiet active" data-pos="bottom" aria-pressed="true">Bottom</button>
-        </div>
-      </div>
-
-      <h2>Adjust</h2>
-      <div class="field">
-        <label for="opt-bright">Brightness</label>
-        <input type="range" id="opt-bright" min="-100" max="100" value="0" />
-      </div>
-      <div class="field">
-        <label for="opt-contrast">Contrast</label>
-        <input type="range" id="opt-contrast" min="-100" max="100" value="0" />
-      </div>
-      <div class="field">
-        <label for="opt-sat">Saturation</label>
-        <input type="range" id="opt-sat" min="-100" max="100" value="0" />
-      </div>
-      <div class="field buttons">
-        <button class="quiet" id="btn-adjust-reset">Reset adjustments</button>
+      <div class="field" id="outline-row" hidden>
+        <label for="opt-outline-width">Outline width</label>
+        <input type="range" id="opt-outline-width" min="2" max="30" value="10" />
       </div>
 
       <div class="actions">
@@ -183,8 +143,8 @@
       <li>Tap the large <b>+</b> tile (create sticker) and pick the image you just saved.</li>
       <li>The background is already gone, so iOS picks it up cleanly. Tap <b>Add Sticker</b>. It now works in Messages, the emoji keyboard and anywhere else stickers work.</li>
     </ol>
-    <p class="secondary">To send one straight away, tap <b>Copy</b> and paste it into a chat. Animated stickers are saved as GIFs: they animate in Messages when sent from the share sheet, but iOS only allows still images and Live Photos in the sticker drawer.</p>
-    <p class="secondary">Browsers only receive the still frame of a Live Photo. To keep the motion, open it in Photos, tap Share, choose <b>Save as Video</b>, and pick that video here.</p>
+    <p class="secondary">To send one straight away, tap <b>Copy</b> and paste it into a chat.</p>
+    <p class="secondary">A GIF comes out as an animated GIF with the background removed. Send it from the share sheet and it animates in Messages. iOS only lets still images into the sticker drawer, so a GIF added there will not move.</p>
   </template>
 
   <script type="module" src="app.js"></script>

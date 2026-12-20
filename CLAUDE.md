@@ -18,4 +18,4 @@ Static web app (no build step): `index.html`, `app.js`, `style.css`. Link `katsu
 - **Footer:** a hairline, then small grey text.
 - **Copy:** sentence case everywhere, plain words, first person, no marketing voice, no emoji.
 
-Note: the sticker colour swatches in `app.js` (`COLORS`) are colours drawn into the sticker image, not UI colours, so they are exempt from the token rule.
+Note: colours drawn into the sticker image in `app.js` (the optional white outline) are content, not UI colours, so they are exempt from the token rule.
