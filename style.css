@@ -1,0 +1,54 @@
+/* Page-specific styles. Colours come only from katsuma-theme.css tokens. */
+[hidden] { display: none !important; }
+
+.screen { display: none; }
+.screen.active { display: block; }
+
+.status { margin: 1rem 0 0; padding: 0.5rem 0; border-bottom: 1px solid var(--rule); font-size: 0.875rem; color: var(--ink-2); }
+.status progress { display: block; width: 100%; margin-top: 0.35rem; accent-color: var(--link); }
+
+.dropzone { border: 1px dashed var(--rule); border-radius: var(--radius); padding: 1.5rem 1rem 0.5rem; text-align: center; margin: 1.5rem 0 0; }
+.dropzone.drag { border-color: var(--link); }
+.dropzone .secondary { margin: 0.75rem 0 0.5rem; }
+
+/* Checkerboard behind transparent images */
+.checker {
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(45deg, var(--rule) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--rule) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--rule) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--rule) 75%);
+  background-size: 20px 20px;
+  background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+}
+
+#stage { display: block; width: 100%; max-width: 30rem; aspect-ratio: 1; border: 1px solid var(--rule); border-radius: var(--radius); touch-action: none; cursor: grab; }
+#stage.brush { cursor: crosshair; }
+#stage-hint { margin-top: 0.5rem; }
+
+.field { margin: 0 0 1rem; }
+.field input[type=range] { width: 100%; max-width: 24rem; display: block; }
+.field.check { display: flex; align-items: center; gap: 0.5rem; }
+.field.check label { margin: 0; font-size: 1rem; color: var(--ink); }
+.field.check input { width: 1.1rem; height: 1.1rem; margin: 0; }
+.field.buttons, .seg, .actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.seg button.active { border-color: var(--link); color: var(--link); background: var(--wash); }
+.actions { margin: 2rem 0 1rem; }
+
+.swatches { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.swatches button { width: 30px; height: 30px; padding: 0; border: 1px solid var(--rule); border-radius: 50%; }
+.swatches button.active { outline: 2px solid var(--link); outline-offset: 2px; }
+.swatches input[type=color] { width: 30px; height: 30px; padding: 0; border: 1px solid var(--rule); border-radius: 50%; background: none; cursor: pointer; }
+
+.library-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 0.5rem; }
+.library-grid button { aspect-ratio: 1; padding: 4px; border: 1px solid var(--rule); position: relative; }
+.library-grid img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.library-grid .badge { position: absolute; top: 3px; right: 5px; font-size: 0.7rem; color: var(--ink-2); }
+#library-count { margin-top: 0.5rem; }
+
+.export-img { display: block; width: 100%; max-width: 18rem; aspect-ratio: 1; object-fit: contain; border: 1px solid var(--rule); border-radius: var(--radius); }
+#export-meta { margin-top: 0.5rem; }
+
+.howto-body ol { padding-left: 1.25rem; margin: 0 0 1rem; }
+.howto-body li { margin-bottom: 0.4rem; }

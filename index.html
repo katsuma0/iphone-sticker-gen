@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Sticker maker</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Stickers" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon-180.png" />
+  <link rel="stylesheet" href="katsuma-theme.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="page">
+    <header class="top">
+      <a href="#" class="home" id="nav-home" aria-current="page">Home</a>
+      <a href="#library" id="nav-library">My stickers</a>
+      <a href="#help" id="nav-help">Adding to Messages</a>
+    </header>
+
+    <p class="status" id="status" role="status" aria-live="polite" hidden>
+      <span id="status-text"></span>
+      <progress id="status-bar" max="1" hidden></progress>
+    </p>
+
+    <!-- HOME -->
+    <main id="screen-home" class="screen active">
+      <h1>Sticker maker</h1>
+      <p>I made this to turn a photo, GIF or video into an iMessage sticker without fighting the long-press menu. Pick a file, tidy it up, and save it. Everything runs on your phone; nothing is uploaded.</p>
+
+      <div class="dropzone" id="dropzone">
+        <input type="file" id="file-input" accept="image/*,video/*,.gif,.heic,.heif,.mov,.mp4" hidden />
+        <button class="primary" id="btn-pick">Choose a photo, GIF or video</button>
+        <p class="secondary">Or drop a file here, or paste an image.</p>
+      </div>
+
+      <h2 id="library">My stickers</h2>
+      <div class="library-grid" id="library-grid"></div>
+      <p class="secondary" id="library-empty">Stickers you make are kept here, on this device.</p>
+      <p class="secondary" id="library-count"></p>
+
+      <h2 id="help">Adding a sticker to Messages</h2>
+      <div class="howto-body"></div>
+    </main>
+
+    <!-- EDITOR -->
+    <main id="screen-editor" class="screen">
+      <h1>Edit sticker</h1>
+      <canvas id="stage" width="512" height="512" class="checker"></canvas>
+      <p class="secondary" id="stage-hint">Drag to move. Pinch to zoom and rotate.</p>
+
+      <h2>Cutout</h2>
+      <div class="field check">
+        <input type="checkbox" id="opt-removebg" />
+        <label for="opt-removebg">Remove background</label>
+      </div>
+      <div class="field">
+        <label>Tool</label>
+        <div class="seg" id="tool-seg">
+          <button class="quiet active" data-tool="move" aria-pressed="true">Move</button>
+          <button class="quiet" data-tool="erase">Erase</button>
+          <button class="quiet" data-tool="restore">Restore</button>
+          <button class="quiet" id="btn-undo" disabled>Undo</button>
+        </div>
+      </div>
+      <div class="field" id="brush-row" hidden>
+        <label for="opt-brush">Brush size</label>
+        <input type="range" id="opt-brush" min="6" max="80" value="28" />
+      </div>
+      <div class="field buttons">
+        <button class="quiet" id="btn-fit">Fit to subject</button>
+        <button class="quiet" id="btn-reset">Reset position</button>
+        <button class="quiet" id="btn-flip">Flip</button>
+      </div>
+
+      <h2>Border</h2>
+      <div class="field">
+        <label for="opt-outline">Border width</label>
+        <input type="range" id="opt-outline" min="0" max="30" value="12" />
+      </div>
+      <div class="field">
+        <label>Border colour</label>
+        <div class="swatches" id="outline-colors"></div>
+      </div>
+      <div class="field check">
+        <input type="checkbox" id="opt-shadow" checked />
+        <label for="opt-shadow">Shadow</label>
+      </div>
+      <div class="field">
+        <label>Shape</label>
+        <div class="seg" id="shape-seg">
+          <button class="quiet active" data-shape="none" aria-pressed="true">Cutout</button>
+          <button class="quiet" data-shape="circle">Circle</button>
+          <button class="quiet" data-shape="rounded">Rounded square</button>
+        </div>
+      </div>
+
+      <h2>Text</h2>
+      <div class="field">
+        <label for="opt-text">Caption</label>
+        <input type="text" id="opt-text" placeholder="Optional" maxlength="40" autocomplete="off" />
+      </div>
+      <div class="field">
+        <label>Font</label>
+        <div class="seg" id="font-seg">
+          <button class="quiet active" data-font="bubble" aria-pressed="true">Rounded</button>
+          <button class="quiet" data-font="bold">Bold</button>
+          <button class="quiet" data-font="hand">Hand</button>
+          <button class="quiet" data-font="serif">Script</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Text colour</label>
+        <div class="swatches" id="text-colors"></div>
+      </div>
+      <div class="field">
+        <label for="opt-textsize">Text size</label>
+        <input type="range" id="opt-textsize" min="24" max="120" value="64" />
+      </div>
+      <div class="field">
+        <label>Position</label>
+        <div class="seg" id="textpos-seg">
+          <button class="quiet" data-pos="top">Top</button>
+          <button class="quiet" data-pos="middle">Middle</button>
+          <button class="quiet active" data-pos="bottom" aria-pressed="true">Bottom</button>
+        </div>
+      </div>
+
+      <h2>Adjust</h2>
+      <div class="field">
+        <label for="opt-bright">Brightness</label>
+        <input type="range" id="opt-bright" min="-100" max="100" value="0" />
+      </div>
+      <div class="field">
+        <label for="opt-contrast">Contrast</label>
+        <input type="range" id="opt-contrast" min="-100" max="100" value="0" />
+      </div>
+      <div class="field">
+        <label for="opt-sat">Saturation</label>
+        <input type="range" id="opt-sat" min="-100" max="100" value="0" />
+      </div>
+      <div class="field buttons">
+        <button class="quiet" id="btn-adjust-reset">Reset adjustments</button>
+      </div>
+
+      <div class="actions">
+        <button class="primary" id="btn-done">Make sticker</button>
+        <button class="quiet" id="btn-cancel">Cancel</button>
+      </div>
+    </main>
+
+    <!-- EXPORT -->
+    <main id="screen-export" class="screen">
+      <h1>Your sticker</h1>
+      <img id="export-img" class="checker export-img" alt="Your sticker" />
+      <p class="secondary" id="export-meta"></p>
+      <div class="actions">
+        <button class="primary" id="btn-share">Save to Photos or share</button>
+        <button class="quiet" id="btn-copy">Copy</button>
+        <button class="quiet" id="btn-download">Download</button>
+      </div>
+      <p class="secondary" id="export-note" role="status" aria-live="polite"></p>
+
+      <h2>Adding it to Messages</h2>
+      <div class="howto-body"></div>
+
+      <div class="actions">
+        <button class="quiet" id="btn-another">Make another</button>
+        <button class="quiet" id="btn-edit-again">Back to editing</button>
+      </div>
+    </main>
+
+    <footer>Runs entirely in your browser. Stickers are stored on this device only.</footer>
+  </div>
+
+  <template id="howto-template">
+    <ol>
+      <li>Tap <b>Save to Photos or share</b>, then choose <b>Save Image</b>. The sticker is saved with a transparent background.</li>
+      <li>Open Messages, go to any chat, tap <b>+</b>, then <b>Stickers</b>.</li>
+      <li>Tap the large <b>+</b> tile (create sticker) and pick the image you just saved.</li>
+      <li>The background is already gone, so iOS picks it up cleanly. Tap <b>Add Sticker</b>. It now works in Messages, the emoji keyboard and anywhere else stickers work.</li>
+    </ol>
+    <p class="secondary">To send one straight away, tap <b>Copy</b> and paste it into a chat. Animated stickers are saved as GIFs: they animate in Messages when sent from the share sheet, but iOS only allows still images and Live Photos in the sticker drawer.</p>
+    <p class="secondary">Browsers only receive the still frame of a Live Photo. To keep the motion, open it in Photos, tap Share, choose <b>Save as Video</b>, and pick that video here.</p>
+  </template>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
