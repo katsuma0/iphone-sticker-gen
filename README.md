@@ -2,7 +2,7 @@
 
 A small web app for making iMessage stickers on your iPhone — no app install, no account, everything runs on-device.
 
-- **Upload** a photo
+- **Upload** a photo or GIF (a GIF comes out as an animated GIF with the background removed)
 - **Remove the background** automatically (in-browser model), with a strength slider
 - **Touch up**: tap to remove or add back a chunk of similar colour, or draw to remove or add back; pinch to zoom; undo
 - **Optional white outline**, off by default

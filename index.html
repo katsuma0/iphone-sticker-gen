@@ -29,11 +29,11 @@
     <!-- HOME -->
     <main id="screen-home" class="screen active">
       <h1>Sticker maker</h1>
-      <p>I made this to turn a photo into an iMessage sticker without fighting the long-press menu. Pick a photo, clean up the cutout, and save it. Everything runs on your phone; nothing is uploaded.</p>
+      <p>I made this to turn a photo or GIF into an iMessage sticker without fighting the long-press menu. Pick a photo, clean up the cutout, and save it. Everything runs on your phone; nothing is uploaded.</p>
 
       <div class="dropzone" id="dropzone">
-        <input type="file" id="file-input" accept="image/*,.heic,.heif" hidden />
-        <button class="primary" id="btn-pick">Choose a photo</button>
+        <input type="file" id="file-input" accept="image/*,.gif,.heic,.heif" hidden />
+        <button class="primary" id="btn-pick">Choose a photo or GIF</button>
         <p class="secondary">Or drop a file here, or paste an image.</p>
       </div>
 
@@ -52,6 +52,7 @@
       <div class="stage-wrap" id="stage-wrap">
         <canvas id="stage" class="checker"></canvas>
       </div>
+      <div class="field buttons"><button class="quiet" id="btn-play" hidden>Pause</button></div>
       <p class="secondary" id="stage-hint">Tap a part of the picture to remove it. Pinch to zoom.</p>
 
       <h2>Touch up</h2>
@@ -143,6 +144,7 @@
       <li>The background is already gone, so iOS picks it up cleanly. Tap <b>Add Sticker</b>. It now works in Messages, the emoji keyboard and anywhere else stickers work.</li>
     </ol>
     <p class="secondary">To send one straight away, tap <b>Copy</b> and paste it into a chat.</p>
+    <p class="secondary">A GIF comes out as an animated GIF with the background removed. Send it from the share sheet and it animates in Messages. iOS only lets still images into the sticker drawer, so a GIF added there will not move.</p>
   </template>
 
   <script type="module" src="app.js"></script>

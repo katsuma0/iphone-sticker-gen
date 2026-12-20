@@ -50,3 +50,4 @@
 
 .howto-body ol { padding-left: 1.25rem; margin: 0 0 1rem; }
 .howto-body li { margin-bottom: 0.4rem; }
+.stage-wrap + .field { margin: 0.5rem 0 0; }
