@@ -1,4 +1,4 @@
-// Sticker Studio — make iMessage-ready stickers in the browser.
+// Sticker maker — make iMessage-ready stickers in the browser.
 // Everything runs on-device: background removal uses an in-browser AI model.
 
 const BG_LIB = 'https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm';
@@ -58,23 +58,32 @@ const ctx2 = (c) => c.getContext('2d', { willReadFrequently: true });
 // ---------- UI helpers ----------
 function showScreen(name) {
   $$('.screen').forEach((s) => s.classList.toggle('active', s.id === 'screen-' + name));
-  $('#btn-home').hidden = name === 'home';
+  if (name === 'home') $('#nav-home').setAttribute('aria-current', 'page');
+  else $('#nav-home').removeAttribute('aria-current');
   if (name !== 'editor') stopAnim();
+  window.scrollTo(0, 0);
 }
+// Inline status line; the screens are made inert while work is running.
 function busy(text, sub = '', pct = null) {
-  $('#busy').hidden = false;
-  $('#busy-text').textContent = text;
-  $('#busy-sub').textContent = sub;
-  $('#busy-bar').parentElement.hidden = pct == null;
-  if (pct != null) $('#busy-bar').style.width = Math.round(pct * 100) + '%';
+  $('#status').hidden = false;
+  $('#status-text').textContent = sub ? `${text} ${sub}` : text;
+  $('#status-bar').hidden = pct == null;
+  if (pct != null) $('#status-bar').value = pct;
+  $$('.screen').forEach((m) => (m.inert = true));
 }
-const idle = () => ($('#busy').hidden = true);
+const idle = () => {
+  $('#status').hidden = true;
+  $$('.screen').forEach((m) => (m.inert = false));
+};
 let toastT;
 function toast(msg) {
-  const t = $('#toast');
-  t.textContent = msg; t.hidden = false;
-  clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), 2200);
+  idle();
+  $('#status').hidden = false;
+  $('#status-text').textContent = msg;
+  $('#status-bar').hidden = true;
+  clearTimeout(toastT); toastT = setTimeout(() => ($('#status').hidden = true), 3000);
 }
+function note(msg) { $('#export-note').textContent = msg; }
 const nextPaint = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
 
 // ---------- loading media ----------
@@ -97,7 +106,7 @@ async function loadFile(file) {
   } catch (e) {
     console.error(e);
     idle();
-    toast("Couldn't open that file 😕");
+    toast("I couldn't open that file.");
     return;
   }
   resetEdits();
@@ -204,7 +213,7 @@ async function loadVideo(file) {
     v.currentTime = t;
   });
   for (let i = 0; i < n; i++) {
-    busy('Reading video…', `${i + 1} / ${n}`, (i + 1) / n);
+    busy('Reading video…', `Frame ${i + 1} of ${n}.`, (i + 1) / n);
     await seek((i / n) * dur + 0.001);
     const c = mk(w, h);
     ctx2(c).drawImage(v, 0, 0, w, h);
@@ -242,7 +251,7 @@ async function setRemoveBg(on) {
       idle();
       $('#opt-removebg').checked = false;
       S.removeBg = false;
-      toast('Background removal failed — check your connection');
+      toast('Background removal failed. Check your connection and try again.');
       invalidate();
       return;
     }
@@ -253,7 +262,7 @@ async function setRemoveBg(on) {
 }
 
 async function computeMasks() {
-  busy('Removing background…', 'Loading AI model (first time only)', 0);
+  busy('Removing background…', '(loading the model, first time only)', 0);
   const { removeBackground } = await bgLib();
   const masks = [];
   const n = S.frames.length;
@@ -262,11 +271,11 @@ async function computeMasks() {
     device: useGpu ? 'gpu' : 'cpu',
     output: { format: 'image/png', quality: 1 },
     progress: (key, cur, total) => {
-      if (key.startsWith('fetch')) busy('Removing background…', 'Downloading AI model (first time only)', total ? cur / total : null);
+      if (key.startsWith('fetch')) busy('Removing background…', '(downloading the model, first time only)', total ? cur / total : null);
     },
   };
   for (let i = 0; i < n; i++) {
-    busy('Removing background…', n > 1 ? `Frame ${i + 1} of ${n}` : 'Finding your subject', i / n);
+    busy('Removing background…', n > 1 ? `Frame ${i + 1} of ${n}.` : '', i / n);
     await nextPaint();
     const blob = await canvasBlob(S.frames[i].canvas, 'image/png');
     let res;
@@ -516,7 +525,6 @@ function toSource(p) {
 stage.addEventListener('pointerdown', (e) => {
   stage.setPointerCapture(e.pointerId);
   pointers.set(e.pointerId, stagePoint(e));
-  $('#stage-hint').style.opacity = 0;
   if (pointers.size === 2) {
     lastBrush = null;
     const [a, b] = [...pointers.values()];
@@ -629,7 +637,7 @@ async function makeSticker() {
     const gif = GIFEncoder();
     const n = S.frames.length;
     for (let i = 0; i < n; i++) {
-      busy('Making animated sticker…', `Frame ${i + 1} of ${n}`, i / n);
+      busy('Making animated sticker…', `Frame ${i + 1} of ${n}.`, i / n);
       if (i % 4 === 0) await nextPaint();
       const c = render(i, OUT_ANIM);
       const data = ctx2(c).getImageData(0, 0, OUT_ANIM, OUT_ANIM).data;
@@ -658,20 +666,20 @@ function openExport(rec) {
   const url = URL.createObjectURL(rec.blob);
   $('#export-img').src = url;
   const kb = Math.round(rec.blob.size / 1024);
-  $('#export-meta').textContent = rec.ext === 'gif' ? `Animated GIF · ${kb} KB` : `Transparent PNG · ${kb} KB`;
-  $('#export-howto').open = !localStorage.getItem('seenHowto');
-  localStorage.setItem('seenHowto', '1');
-  $('#export-sheet').hidden = false;
+  $('#export-meta').textContent = rec.ext === 'gif' ? `Animated GIF, ${kb} KB` : `Transparent PNG, ${kb} KB`;
+  note('');
+  $('#btn-edit-again').hidden = !S.frames.length;
+  showScreen('export');
 }
 const exportFile = (rec) => new File([rec.blob], `sticker-${rec.id.slice(-5)}.${rec.ext}`, { type: rec.blob.type });
 
 async function shareSticker() {
   const f = exportFile(currentExport);
   if (navigator.canShare && navigator.canShare({ files: [f] })) {
-    try { await navigator.share({ files: [f] }); } catch (e) { if (e.name !== 'AbortError') toast('Sharing failed'); }
+    try { await navigator.share({ files: [f] }); } catch (e) { if (e.name !== 'AbortError') note('Sharing failed.'); }
   } else {
     downloadSticker();
-    toast('Saved to downloads');
+    note('Saved to your downloads.');
   }
 }
 async function copySticker() {
@@ -682,10 +690,10 @@ async function copySticker() {
       return shareSticker();
     }
     await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-    toast('Copied! Paste it in a chat');
+    note('Copied. Paste it into a chat.');
   } catch (e) {
     console.warn(e);
-    toast("Copy isn't supported here — use Share");
+    note("Copy isn't supported in this browser. Use save or share instead.");
   }
 }
 function downloadSticker() {
@@ -740,7 +748,7 @@ async function refreshLibrary() {
     g.appendChild(b);
   }
   $('#library-empty').hidden = all.length > 0;
-  $('#library-count').textContent = all.length ? `${all.length} · long-press to delete` : '';
+  $('#library-count').textContent = all.length ? `${all.length} saved. Long-press (or right-click) a sticker to delete it.` : '';
 }
 let pressT;
 $('#library-grid').addEventListener('touchstart', (e) => {
@@ -782,15 +790,19 @@ function syncControls() {
   setSwatch('#outline-colors', S.outlineColor);
   setSwatch('#text-colors', S.textColor);
   setTool(S.tool);
-  selectTab('cutout');
 }
 function setSeg(sel, key, val) {
-  $$(sel + ' button').forEach((b) => b.classList.toggle('active', b.dataset[key] === val));
+  $$(sel + ' button').forEach((b) => {
+    if (!(key in b.dataset)) return;
+    const on = b.dataset[key] === val;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', on);
+  });
 }
 function wireSeg(sel, key, fn) {
   $(sel).addEventListener('click', (e) => {
     const b = e.target.closest('button');
-    if (!b) return;
+    if (!b || !(key in b.dataset)) return;
     setSeg(sel, key, b.dataset[key]);
     fn(b.dataset[key]);
   });
@@ -803,36 +815,23 @@ function buildSwatches(sel, onPick) {
     b.onclick = () => { setSwatch(sel, c); onPick(c); };
     el.appendChild(b);
   }
-  const l = document.createElement('label');
-  l.title = 'Custom color';
   const inp = document.createElement('input');
   inp.type = 'color';
+  inp.title = 'Custom colour';
+  inp.setAttribute('aria-label', 'Custom colour');
   inp.oninput = () => { setSwatch(sel, inp.value); onPick(inp.value); };
-  l.appendChild(inp);
-  el.appendChild(l);
+  el.appendChild(inp);
 }
 function setSwatch(sel, c) {
   $$(sel + ' button').forEach((b) => b.classList.toggle('active', b.dataset.color === c));
-}
-function selectTab(t) {
-  $$('#tabs button').forEach((b) => b.classList.toggle('active', b.dataset.tab === t));
-  $$('.panel').forEach((p) => (p.hidden = p.dataset.panel !== t));
-  if (t !== 'cutout' && S.tool !== 'move') { setTool('move'); setSeg('#tool-seg', 'tool', 'move'); }
 }
 function setTool(t) {
   S.tool = t;
   $('#brush-row').hidden = t === 'move';
   stage.classList.toggle('brush', t !== 'move');
-  $('#stage-hint').textContent = t === 'move' ? 'Drag to move · pinch to zoom & rotate'
-    : t === 'erase' ? 'Paint over parts to erase them' : 'Paint to bring parts back';
-  flashHint();
+  $('#stage-hint').textContent = t === 'move' ? 'Drag to move. Pinch to zoom and rotate.'
+    : t === 'erase' ? 'Paint over the parts you want to erase.' : 'Paint over the parts you want back.';
   invalidate(false);
-}
-let hintT;
-function flashHint() {
-  $('#stage-hint').style.opacity = 1;
-  clearTimeout(hintT);
-  hintT = setTimeout(() => ($('#stage-hint').style.opacity = 0), 3500);
 }
 
 function wire() {
@@ -851,7 +850,6 @@ function wire() {
     if (f && $('#screen-home').classList.contains('active')) loadFile(f);
   });
 
-  $('#tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) selectTab(b.dataset.tab); });
   $('#opt-removebg').addEventListener('change', (e) => setRemoveBg(e.target.checked));
   wireSeg('#tool-seg', 'tool', setTool);
   $('#opt-brush').addEventListener('input', (e) => (S.brush = +e.target.value));
@@ -885,16 +883,20 @@ function wire() {
   };
 
   $('#btn-done').onclick = makeSticker;
-  $('#btn-cancel').onclick = $('#btn-home').onclick = () => showScreen('home');
+  $('#btn-cancel').onclick = $('#btn-another').onclick = () => showScreen('home');
+  $('#btn-edit-again').onclick = () => { showScreen('editor'); drawStage(); };
+  $('#btn-pick').onclick = () => $('#file-input').click();
+  $('#nav-home').onclick = (e) => { e.preventDefault(); showScreen('home'); };
+  for (const id of ['#nav-library', '#nav-help']) {
+    $(id).onclick = (e) => {
+      e.preventDefault();
+      showScreen('home');
+      document.querySelector($(id).getAttribute('href')).scrollIntoView();
+    };
+  }
   $('#btn-share').onclick = shareSticker;
   $('#btn-copy').onclick = copySticker;
   $('#btn-download').onclick = downloadSticker;
-  $('#btn-export-close').onclick = () => ($('#export-sheet').hidden = true);
-  $('#btn-help').onclick = () => ($('#help-sheet').hidden = false);
-  $('#btn-help-close').onclick = () => ($('#help-sheet').hidden = true);
-  for (const id of ['#export-sheet', '#help-sheet']) {
-    $(id).addEventListener('click', (e) => { if (e.target === e.currentTarget) e.currentTarget.hidden = true; });
-  }
   const tpl = $('#howto-template');
   for (const el of $$('.howto-body')) el.appendChild(tpl.content.cloneNode(true));
 }

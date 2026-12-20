@@ -1,4 +1,4 @@
-# Sticker Studio
+# Sticker maker
 
 A tiny web app for making iMessage stickers on your iPhone — no app install, no account, everything runs on-device.
 
